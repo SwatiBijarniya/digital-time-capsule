@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Digital Time Capsule</title>
+</head>
+<body>
+
+<h2>Create Time Capsule</h2>
+
+<input type="text" id="msg" placeholder="Enter message">
+<input type="datetime-local" id="date">
+<button onclick="createCapsule()">Create</button>
+
+<h2>Open Time Capsule</h2>
+<input type="text" id="capsuleId" placeholder="Enter ID">
+<button onclick="openCapsule()">Open</button>
+
+<p id="result"></p>
+
+<script>
+async function createCapsule() {
+    const message = document.getElementById("msg").value;
+    const openDate = document.getElementById("date").value;
+
+    const res = await fetch("http://localhost:3000/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message, openDate })
+    });
+
+    const data = await res.json();
+    document.getElementById("result").innerText = "Capsule ID: " + data.id;
+}
+
+async function openCapsule() {
+    const id = document.getElementById("capsuleId").value;
+
+    const res = await fetch("http://localhost:3000/open/" + id);
+    const data = await res.json();
+
+    if (data.error) {
+        document.getElementById("result").innerText = data.error;
+    } else {
+        document.getElementById("result").innerText = data.message;
+    }
+}
+</script>
+
+</body>
+</html>
